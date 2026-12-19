@@ -83,7 +83,7 @@ func (*Universe) FromModel(model *services.Universe) *Universe {
 		Name:               model.Name,
 		CreatedAt:          model.CreatedAt.Format(time.RFC3339),
 		UpdatedAt:          model.UpdatedAt.Format(time.RFC3339),
-		UniverseSecurities: nil,
+		UniverseSecurities: make([]*UniverseSecurity, 0),
 	}
 
 	if model.UniverseSecurities == nil {

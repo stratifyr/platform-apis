@@ -225,7 +225,7 @@ func (*Portfolio) FromModel(model *services.Portfolio) *Portfolio {
 			RebalanceInterval: model.Strategy.RebalanceInterval,
 			NoOfHoldings:      model.Strategy.NoOfHoldings,
 		},
-		Holdings: nil,
+		Holdings: make([]*PortfolioHolding, 0),
 	}
 
 	if model.Holdings == nil {
