@@ -125,9 +125,6 @@ func (*Universe) FromModel(model *services.Universe) *Universe {
 			resp.UniverseSecurities[i].Metrics[j] = &UniverseMetric{
 				ID:               m.ID,
 				MetricID:         m.MetricID,
-				Name:             m.Name,
-				Type:             m.Type,
-				Weight:           m.Weight,
 				Value:            m.Value,
 				NormalizedValue:  m.NormalizedValue,
 				ZNormalizedValue: m.ZNormalizedValue,

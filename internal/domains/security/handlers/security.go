@@ -43,10 +43,6 @@ type MarketData struct {
 
 type MarketDataMetric struct {
 	ID              int     `json:"id"`
-	Name            string  `json:"name"`
-	Type            string  `json:"type"`
-	Period          int     `json:"period"`
-	Indicator       string  `json:"indicator"`
 	Value           float64 `json:"value"`
 	NormalizedValue float64 `json:"normalizedValue"`
 }
@@ -151,10 +147,6 @@ func (*MarketData) FromModel(model *services.MarketData) *MarketData {
 	for i := range model.SecurityMetrics {
 		resp.Metrics[i] = &MarketDataMetric{
 			ID:              model.SecurityMetrics[i].Metric.ID,
-			Name:            model.SecurityMetrics[i].Metric.Name,
-			Type:            model.SecurityMetrics[i].Metric.Type.String(),
-			Period:          model.SecurityMetrics[i].Metric.Period,
-			Indicator:       model.SecurityMetrics[i].Metric.Indicator.String(),
 			Value:           model.SecurityMetrics[i].Value,
 			NormalizedValue: model.SecurityMetrics[i].ZValue,
 		}

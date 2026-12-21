@@ -37,9 +37,6 @@ type UniverseSecurity struct {
 type UniverseMetric struct {
 	ID               int     `json:"id"`
 	MetricID         int     `json:"metricId"`
-	Name             string  `json:"name"`
-	Type             string  `json:"type"`
-	Weight           float64 `json:"weight"`
 	Value            float64 `json:"value"`
 	NormalizedValue  float64 `json:"normalizedValue"`
 	ZNormalizedValue float64 `json:"zNormalizedValue"`
@@ -183,9 +180,6 @@ func (*UniverseSecurity) FromModel(model *services.UniverseSecurity) *UniverseSe
 		resp.Metrics[i] = &UniverseMetric{
 			ID:               m.ID,
 			MetricID:         m.MetricID,
-			Name:             m.Name,
-			Type:             m.Type,
-			Weight:           m.Weight,
 			Value:            m.Value,
 			NormalizedValue:  m.NormalizedValue,
 			ZNormalizedValue: m.ZNormalizedValue,
