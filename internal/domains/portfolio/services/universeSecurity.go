@@ -40,8 +40,6 @@ type UniverseSecurity struct {
 type Metric struct {
 	ID               int
 	MetricID         int
-	Name             string
-	Type             string
 	Weight           float64
 	Value            float64
 	NormalizedValue  float64

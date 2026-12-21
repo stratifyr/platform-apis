@@ -41,28 +41,39 @@ type PortfolioStrategy struct {
 }
 
 type PortfolioHolding struct {
-	UniverseSecurityID int               `json:"universeSecurityId"`
-	SecurityID         int               `json:"securityId"`
-	Symbol             string            `json:"symbol"`
-	Industry           string            `json:"industry"`
-	Name               string            `json:"name"`
-	Image              string            `json:"image"`
-	LTP                float64           `json:"ltp"`
-	PreviousClose      float64           `json:"previousClose"`
-	ZRank              int               `json:"zRank"`
-	ZScore             float64           `json:"zScore"`
-	Quantity           *float64          `json:"quantity"`
-	AveragePrice       *float64          `json:"averagePrice"`
-	Exchange           string            `json:"exchange"`
-	Currency           string            `json:"currency"`
-	ForexRate          float64           `json:"forexRate"`
-	IdealAllocation    float64           `json:"idealAllocation"`
-	CurrentAllocation  float64           `json:"currentAllocation"`
-	Invested           float64           `json:"invested"`
-	MarketValue        float64           `json:"marketValue"`
-	PL                 float64           `json:"pl"`
-	Metrics            []*UniverseMetric `json:"metrics"`
-	Suggestions        []*Suggestion     `json:"suggestions"`
+	UniverseSecurityID int              `json:"universeSecurityId"`
+	SecurityID         int              `json:"securityId"`
+	Symbol             string           `json:"symbol"`
+	Industry           string           `json:"industry"`
+	Name               string           `json:"name"`
+	Image              string           `json:"image"`
+	LTP                float64          `json:"ltp"`
+	PreviousClose      float64          `json:"previousClose"`
+	ZRank              int              `json:"zRank"`
+	ZScore             float64          `json:"zScore"`
+	Quantity           *float64         `json:"quantity"`
+	AveragePrice       *float64         `json:"averagePrice"`
+	Exchange           string           `json:"exchange"`
+	Currency           string           `json:"currency"`
+	ForexRate          float64          `json:"forexRate"`
+	IdealAllocation    float64          `json:"idealAllocation"`
+	CurrentAllocation  float64          `json:"currentAllocation"`
+	Invested           float64          `json:"invested"`
+	MarketValue        float64          `json:"marketValue"`
+	PL                 float64          `json:"pl"`
+	Metrics            []*HoldingMetric `json:"metrics"`
+	Suggestions        []*Suggestion    `json:"suggestions"`
+}
+
+type HoldingMetric struct {
+	ID               int     `json:"id"`
+	MetricID         int     `json:"metricId"`
+	Name             string  `json:"name"`
+	Type             string  `json:"type"`
+	Weight           float64 `json:"weight"`
+	Value            float64 `json:"value"`
+	NormalizedValue  float64 `json:"normalizedValue"`
+	ZNormalizedValue float64 `json:"zNormalizedValue"`
 }
 
 type Suggestion struct {
@@ -232,6 +243,12 @@ func (*Portfolio) FromModel(model *services.Portfolio) *Portfolio {
 		return resp
 	}
 
+	strategyMetricsByID := make(map[int]*services.StrategyMetric, len(model.Strategy.StrategyMetrics))
+
+	for _, sm := range model.Strategy.StrategyMetrics {
+		strategyMetricsByID[sm.MetricID] = sm
+	}
+
 	resp.Holdings = make([]*PortfolioHolding, len(model.Holdings))
 
 	for i, holding := range model.Holdings {
@@ -261,19 +278,24 @@ func (*Portfolio) FromModel(model *services.Portfolio) *Portfolio {
 		}
 
 		if model.Holdings[i].Metrics != nil {
-			resp.Holdings[i].Metrics = make([]*UniverseMetric, len(model.Holdings[i].Metrics))
+			resp.Holdings[i].Metrics = make([]*HoldingMetric, len(model.Holdings[i].Metrics))
 
 			for j, metric := range model.Holdings[i].Metrics {
-				resp.Holdings[i].Metrics[j] = &UniverseMetric{
+				holdingMetric := &HoldingMetric{
 					ID:               metric.ID,
 					MetricID:         metric.MetricID,
-					Name:             metric.Name,
-					Type:             metric.Type,
 					Weight:           metric.Weight,
 					Value:            metric.Value,
 					NormalizedValue:  metric.NormalizedValue,
 					ZNormalizedValue: metric.ZNormalizedValue,
 				}
+
+				if sm := strategyMetricsByID[metric.MetricID]; sm != nil {
+					holdingMetric.Name = sm.Name
+					holdingMetric.Type = sm.Type
+				}
+
+				resp.Holdings[i].Metrics[j] = holdingMetric
 			}
 		}
 

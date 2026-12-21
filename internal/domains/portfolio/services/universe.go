@@ -170,11 +170,6 @@ func (s *universeService) buildResp(ctx *gofr.Context, model *stores.Universe) (
 		return nil, err
 	}
 
-	metricsByID, err := s.getMetricsMap(ctx)
-	if err != nil {
-		return nil, err
-	}
-
 	strategyMetricsByID, err := s.getStrategyMetricsMap(ctx, model.PortfolioID)
 	if err != nil {
 		return nil, err
@@ -189,7 +184,7 @@ func (s *universeService) buildResp(ctx *gofr.Context, model *stores.Universe) (
 		UniverseSecurities: nil,
 	}
 
-	s.bindSecurityDetails(model, securitiesByID, metricsByID, resp)
+	s.bindSecurityDetails(model, securitiesByID, resp)
 	s.filterAndBindStrategyMetricDetails(strategyMetricsByID, resp)
 	computeAndFillZValues(resp)
 	sortUniverseSecuritiesByZScore(resp)
@@ -210,21 +205,6 @@ func (s *universeService) getSecuritiesMap(ctx *gofr.Context) (map[int]*client.S
 	}
 
 	return securitiesMap, nil
-}
-
-func (s *universeService) getMetricsMap(ctx *gofr.Context) (map[int]*client.Metric, error) {
-	var metricsMap = make(map[int]*client.Metric)
-
-	metrics, err := s.securityServiceClient.GetMetrics(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	for i := range metrics {
-		metricsMap[metrics[i].ID] = metrics[i]
-	}
-
-	return metricsMap, nil
 }
 
 func (s *universeService) getStrategyMetricsMap(ctx *gofr.Context, portfolioID int) (map[int]*stores.StrategyMetric, error) {
@@ -249,7 +229,7 @@ func (s *universeService) getStrategyMetricsMap(ctx *gofr.Context, portfolioID i
 }
 
 func (*universeService) bindSecurityDetails(model *stores.Universe,
-	securitiesByID map[int]*client.Security, metricsByID map[int]*client.Metric, universe *Universe) {
+	securitiesByID map[int]*client.Security, universe *Universe) {
 	if len(model.UniverseSecurities) == 0 {
 		return
 	}
@@ -291,13 +271,9 @@ func (*universeService) bindSecurityDetails(model *stores.Universe,
 			universeSecurity.Metrics = make([]*Metric, len(security.MarketData.Metrics))
 
 			for j, m := range security.MarketData.Metrics {
-				metric := metricsByID[m.ID]
-
 				universeSecurity.Metrics[j] = &Metric{
 					ID:               0,
-					MetricID:         metric.ID,
-					Name:             metric.Name,
-					Type:             metric.Type,
+					MetricID:         m.ID,
 					Weight:           0,
 					Value:            m.Value,
 					NormalizedValue:  m.NormalizedValue,
@@ -323,8 +299,6 @@ func (*universeService) filterAndBindStrategyMetricDetails(metricsByID map[int]*
 			filteredMetrics = append(filteredMetrics, &Metric{
 				ID:               m.ID,
 				MetricID:         sm.MetricID,
-				Name:             sm.Name,
-				Type:             sm.Type,
 				Weight:           m.Weight,
 				Value:            sm.Value,
 				NormalizedValue:  sm.NormalizedValue,
