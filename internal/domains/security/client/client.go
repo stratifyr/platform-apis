@@ -1,11 +1,11 @@
 package client
 
 import (
-	"encoding/json"
 	"fmt"
 	"sort"
 	"time"
 
+	"github.com/vmihailenco/msgpack/v5"
 	"gofr.dev/pkg/gofr"
 
 	"github.com/stratifyr/platform-apis/internal/domains/security/handlers"
@@ -347,26 +347,26 @@ func getCache[T any](ctx *gofr.Context, key string) (T, bool) {
 	var value T
 
 	bytes, err := ctx.Redis.Get(ctx, key).Bytes()
-	if err == nil {
-		if err = json.Unmarshal(bytes, &value); err == nil {
-			return value, true
-		}
+	if err != nil {
+		return value, false
 	}
 
-	ctx.Logger.Warnf("client cache miss, key: %s, err: %v", key, err)
+	if err = msgpack.Unmarshal(bytes, &value); err != nil {
+		ctx.Logger.Warnf("failed to unmarshal cache, key: %s, err: %v", key, err)
+		return value, false
+	}
 
-	return value, false
+	return value, true
 }
 
 func setCache(ctx *gofr.Context, key string, value any) {
-	bytes, err := json.Marshal(value)
+	bytes, err := msgpack.Marshal(value)
 	if err != nil {
-		ctx.Logger.Warnf("failed to marshal client cache, key: %s, err: %v", key, err)
-
+		ctx.Logger.Warnf("failed to marshal cache, key: %s, err: %v", key, err)
 		return
 	}
 
 	if err = ctx.Redis.SetEx(ctx, key, bytes, clientCacheTTL).Err(); err != nil {
-		ctx.Logger.Warnf("failed to client cache, key: %s, err: %v", key, err)
+		ctx.Logger.Warnf("failed to set cache, key: %s, err: %v", key, err)
 	}
 }

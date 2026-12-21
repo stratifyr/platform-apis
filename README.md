@@ -62,4 +62,4 @@ Because domains meet only through `client` packages and `Register`:
 3. Replace the in-process client with an HTTP client pointing at the new service.
 4. Remove that domain's `Register(app)` call and folder from this repo.
 
-See `AGENTS.md` for contribution and coding rules.
+See `AGENTS.md` for coding rules and conventions.
